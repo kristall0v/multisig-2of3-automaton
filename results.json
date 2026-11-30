@@ -1,0 +1,210 @@
+{
+  "input_alphabet": [
+    "Deposit",
+    "ApproveA",
+    "ApproveB",
+    "ApproveC",
+    "DeadlineReached",
+    "ClaimRefund",
+    "Wait",
+    "Invalid"
+  ],
+  "num_states": 19,
+  "num_final": 10,
+  "s0": "(Idle, d=0, k={})",
+  "environments": {
+    "success": {
+      "critical": false,
+      "graph_size": 4,
+      "trace": [
+        [
+          "Deposit",
+          "Idle"
+        ],
+        [
+          "ApproveA",
+          "Deposited"
+        ],
+        [
+          "ApproveB",
+          "Pending"
+        ],
+        [
+          "Wait",
+          "Approved"
+        ]
+      ]
+    },
+    "timeout-refund": {
+      "critical": false,
+      "graph_size": 5,
+      "trace": [
+        [
+          "Deposit",
+          "Idle"
+        ],
+        [
+          "ApproveA",
+          "Deposited"
+        ],
+        [
+          "DeadlineReached",
+          "Pending"
+        ],
+        [
+          "ClaimRefund",
+          "Pending"
+        ],
+        [
+          "ClaimRefund",
+          "Refunded"
+        ]
+      ]
+    },
+    "no-founder-acts": {
+      "critical": true,
+      "graph_size": 2,
+      "trace": [
+        [
+          "Deposit",
+          "Idle"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Deposited"
+        ]
+      ]
+    },
+    "one-vote-stuck": {
+      "critical": true,
+      "graph_size": 3,
+      "trace": [
+        [
+          "Deposit",
+          "Idle"
+        ],
+        [
+          "ApproveA",
+          "Deposited"
+        ],
+        [
+          "Wait",
+          "Pending"
+        ],
+        [
+          "Wait",
+          "Pending"
+        ],
+        [
+          "Wait",
+          "Pending"
+        ],
+        [
+          "Wait",
+          "Pending"
+        ],
+        [
+          "Wait",
+          "Pending"
+        ],
+        [
+          "Wait",
+          "Pending"
+        ]
+      ]
+    },
+    "duplicate": {
+      "critical": true,
+      "graph_size": 3,
+      "trace": [
+        [
+          "Deposit",
+          "Idle"
+        ],
+        [
+          "ApproveA",
+          "Deposited"
+        ],
+        [
+          "ApproveA",
+          "Pending"
+        ],
+        [
+          "ApproveA",
+          "Pending"
+        ],
+        [
+          "ApproveA",
+          "Pending"
+        ],
+        [
+          "ApproveA",
+          "Pending"
+        ],
+        [
+          "ApproveA",
+          "Pending"
+        ],
+        [
+          "ApproveA",
+          "Pending"
+        ]
+      ]
+    }
+  },
+  "prob": {
+    "q": 0.5,
+    "a": 0.5,
+    "P_pay": 0.5,
+    "P_ref": 0.25,
+    "P_bl": 0.25
+  },
+  "money": {
+    "E_B": 0.25,
+    "E_P": 0.5,
+    "E_V": 0.25
+  },
+  "monte_carlo": {
+    "empirical": {
+      "P_pay": 0.422775,
+      "P_ref": 0.348625,
+      "P_bl": 0.2286,
+      "E[B]": 0.2286,
+      "E[P]": 0.422775,
+      "E[V]": 0.348625
+    },
+    "model_checks": {
+      "sum_P": 1.0,
+      "P_ref_pred": 0.346335,
+      "P_ref_emp": 0.348625,
+      "P_bl_pred": 0.23089,
+      "P_bl_emp": 0.2286,
+      "refund_share_emp": 0.6039672571354325,
+      "refund_share_model": 0.6
+    }
+  }
+}

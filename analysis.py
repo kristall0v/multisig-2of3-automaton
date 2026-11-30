@@ -1,0 +1,75 @@
+"""Вероятностный анализ (q, a)-модели и дендрограмма.
+
+Исходы: оплата q, возврат (1-q)a, блокировка (1-q)(1-a); сумма = 1.
+"""
+from __future__ import annotations
+
+import math
+import random
+
+import contract as C
+
+
+def outcome_probs(q, a):
+    return q, (1 - q) * a, (1 - q) * (1 - a)
+
+
+def money_expectation(q, a, R=1):
+    pp, pr, pb = outcome_probs(q, a)
+    return pb * R, pp * R, pr * R
+
+
+def dendrogram_code():
+    return [
+        {"code": "1", "prob": 0.5, "outcome": "оплата"},
+        {"code": "01", "prob": 0.25, "outcome": "возврат"},
+        {"code": "00", "prob": 0.25, "outcome": "блокировка"},
+    ]
+
+
+def characteristic_function():
+    return [math.sqrt(l["prob"]) for l in dendrogram_code()]
+
+
+def l2_norm(seq):
+    return math.sqrt(sum(x * x for x in seq))
+
+
+def monte_carlo(trials=40000, p_d=0.3, a=0.6, R=1, seed=1):
+    rng = random.Random(seed)
+    pay = refund = blocked = 0
+    for _ in range(trials):
+        s = C.transition(C.DEPOSIT, C.S0)
+        d = 0
+        while s.q not in C.FINAL_STAGES:
+            if d == 0:
+                if rng.random() < p_d:
+                    d = 1
+                    s = C.transition(C.DEADLINE, s)
+                    continue
+                f = rng.choice(C.FOUNDERS)
+                s = C.transition("Approve" + f, s)
+            elif rng.random() < a:
+                s = C.transition(C.CLAIM_REFUND, s)
+                break
+            else:
+                blocked += 1
+                break
+        if s.q == C.APPROVED:
+            pay += 1
+        elif s.q == C.REFUNDED:
+            refund += 1
+    n = trials
+    emp_pay, emp_ref, emp_bl = pay / n, refund / n, blocked / n
+    nonpay = emp_ref + emp_bl
+    return {
+        "empirical": {"P_pay": emp_pay, "P_ref": emp_ref, "P_bl": emp_bl,
+                      "E[B]": emp_bl * R, "E[P]": emp_pay * R, "E[V]": emp_ref * R},
+        "model_checks": {
+            "sum_P": emp_pay + emp_ref + emp_bl,
+            "P_ref_pred": nonpay * a, "P_ref_emp": emp_ref,
+            "P_bl_pred": nonpay * (1 - a), "P_bl_emp": emp_bl,
+            "refund_share_emp": emp_ref / nonpay if nonpay else float("nan"),
+            "refund_share_model": a,
+        },
+    }
