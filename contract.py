@@ -2,6 +2,12 @@
 
 A = <I, S, pi, s0, F>: I — входы, S — состояния (q, d, k), pi — переходы,
 s0 — начальное, F — финальные. Деньги (B, P, V) — функция этапа q.
+
+Семантика дедлайна (согласовано с постановкой):
+  * DeadlineReached лишь включает право на возврат (d: 0 -> 1);
+  * сам по себе дедлайн НЕ закрывает голосование: подписи Approve_i после
+    дедлайна по-прежнему учитываются, пока не набраны 2 из 3;
+  * возврат происходит только по отдельному событию ClaimRefund при d == 1.
 """
 from __future__ import annotations
 
@@ -18,6 +24,7 @@ EVENTS = [DEPOSIT, "ApproveA", "ApproveB", "ApproveC",
           DEADLINE, CLAIM_REFUND, WAIT, INVALID]
 
 FOUNDERS = ("A", "B", "C")
+FOUNDER_SET = set(FOUNDERS)
 APPROVE = {f"Approve{f}" for f in FOUNDERS}
 
 IDLE = "Idle"
@@ -27,6 +34,7 @@ APPROVED = "Approved"
 REFUNDED = "Refunded"
 
 STAGES = [IDLE, DEPOSITED, PENDING, APPROVED, REFUNDED]
+STAGE_SET = set(STAGES)
 FINAL_STAGES = {APPROVED, REFUNDED}
 
 
@@ -35,6 +43,14 @@ class State:
     q: str
     d: int
     k: frozenset = field(default_factory=frozenset)
+
+    def __post_init__(self):
+        if self.q not in STAGE_SET:
+            raise ValueError(f"invalid stage: {self.q!r}")
+        if self.d not in (0, 1):
+            raise ValueError(f"invalid deadline flag: {self.d!r}")
+        if not self.k.issubset(FOUNDER_SET):
+            raise ValueError(f"invalid signers: {self.k!r}")
 
     def __str__(self) -> str:
         return f"({self.q}, d={self.d}, k={{{','.join(sorted(self.k))}}})"

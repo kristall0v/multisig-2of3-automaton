@@ -89,6 +89,11 @@ def analyze_env(env):
 
 
 def env_trace(env, limit=40):
+    """События среды, фактически применённые к контракту до финала.
+
+    Каждое событие учитывается ровно один раз; как только контракт переходит в
+    финальное состояние, трассировка останавливается без лишних событий.
+    """
     e, s = env.e0, C.S0
     trace = []
     for _ in range(limit):
@@ -96,7 +101,6 @@ def env_trace(env, limit=40):
         s2 = C.transition(ev, s)
         trace.append((ev, s.q))
         e, s = env.eta[e], s2
-        if s.q in C.FINAL_STAGES and env.eta[e] == e:
-            trace.append((env.lam[e], s.q))
+        if s.q in C.FINAL_STAGES:
             break
     return trace

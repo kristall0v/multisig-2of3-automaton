@@ -10,6 +10,7 @@ import networkx as nx
 import numpy as np
 
 import contract as C
+import analysis as A
 import wreath as W
 
 INPUT_BASE = len(C.EVENTS) + 1   # база кодирования входов = 9
@@ -144,22 +145,55 @@ def plot_geometric(path=None):
     return f
 
 
-def plot_dendrogram(path=None):
+def plot_dendrogram(q=0.5, a=0.5, path=None):
+    """Дендрограмма исходов, построенная из модели (q, a).
+
+    Вероятности конечных исходов берутся из analysis.outcome_probs(q, a):
+      оплата q, возврат (1-q)a, блокировка (1-q)(1-a).
+    """
     path = path or _out_dir()
-    fig, ax = plt.subplots(figsize=(8, 5))
-    labels = [("1", "оплата", 0.5, "limegreen"),
-              ("01", "возврат", 0.25, "purple"),
-              ("00", "блокировка", 0.25, "red")]
-    for (code, _, prob, col), x in zip(labels, (0.5, 0.25, 0.75)):
-        ax.bar(x, prob, width=0.4, bottom=0, color=col, edgecolor="black",
-               align="center")
-        ax.text(x, prob + 0.01, f"{code} ({prob:.2f})", ha="center", fontsize=9)
-    for x1, x2 in [(0.5, 0.25), (0.5, 0.75), (0.25, 0.125), (0.25, 0.375)]:
-        ax.plot([x1, x2], [0, 0], color="black", lw=1)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 0.65)
-    ax.set_ylabel("вероятность 2^{-len}")
-    ax.set_title("Дендрограмма исходов (p=2, префиксный код {1, 01, 00})")
+    pp, pr, pb = A.outcome_probs(q, a)
+    pn = 1 - q  # нет оплаты
+
+    # координаты узлов дерева: root -> [оплата, нет оплаты] -> [возврат, блокировка]
+    pos = {
+        "root": (0, 0.0),
+        "pay": (1, 1.0),
+        "nopay": (1, -1.0),
+        "refund": (2, 0.4),
+        "block": (2, -2.4),
+    }
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.axis("off")
+
+    # ветви с условными вероятностями
+    edges = [("root", "pay", f"q = {q:.3f}"),
+             ("root", "nopay", f"1-q = {pn:.3f}"),
+             ("nopay", "refund", f"a = {a:.3f}"),
+             ("nopay", "block", f"1-a = {1-a:.3f}")]
+    for u, v, lab in edges:
+        x0, y0 = pos[u]
+        x1, y1 = pos[v]
+        ax.plot([x0, x1], [y0, y1], color="black", lw=1.2)
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2, lab, ha="center", va="center",
+                fontsize=8, bbox=dict(fc="white", ec="gray", pad=1))
+
+    # листья: итоговая вероятность исхода
+    leaf = {"pay": ("оплата", pp, "limegreen"),
+            "refund": ("возврат", pr, "purple"),
+            "block": ("блокировка", pb, "red")}
+    for node, (name, prob, col) in leaf.items():
+        x, y = pos[node]
+        ax.text(x, y + 0.28, f"{name}\nP = {prob:.3f}", ha="center",
+                va="center", fontsize=9,
+                bbox=dict(fc=col, ec="black", pad=3))
+    ax.text(2, -3.4, f"сумма P = {pp + pr + pb:.3f}", ha="center", fontsize=9)
+
+    ax.text(0, 1.7, "исходное состояние", ha="center", fontsize=10,
+            bbox=dict(fc="skyblue", ec="black", pad=3))
+    ax.set_xlim(-0.5, 2.6)
+    ax.set_ylim(-3.7, 2.1)
+    ax.set_title(f"Дендрограмма исходов (q = {q}, a = {a})")
     f = os.path.join(path, "dendrogram.png")
     fig.tight_layout()
     fig.savefig(f, dpi=140)

@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import json
+import os
 
 import analysis as A
 import contract as C
 import plots
 import wreath as W
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def env_summary():
@@ -98,9 +101,10 @@ def run():
         "money": {"E_B": eb, "E_P": ep, "E_V": ev_},
         "monte_carlo": mc,
     }
-    with open("results.json", "w", encoding="utf-8") as f:
+    results_path = os.path.join(BASE_DIR, "results.json")
+    with open(results_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
-    print("\nСохранено: results.json")
+    print(f"\nСохранено: {results_path}")
 
 
 if __name__ == "__main__":

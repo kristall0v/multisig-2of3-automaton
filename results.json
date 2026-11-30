@@ -28,10 +28,6 @@
         [
           "ApproveB",
           "Pending"
-        ],
-        [
-          "Wait",
-          "Approved"
         ]
       ]
     },
@@ -54,10 +50,6 @@
         [
           "ClaimRefund",
           "Pending"
-        ],
-        [
-          "ClaimRefund",
-          "Refunded"
         ]
       ]
     },
