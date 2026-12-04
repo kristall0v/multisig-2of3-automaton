@@ -63,9 +63,9 @@ def run():
     eb, ep, ev_ = A.money_expectation(q, a)
     print(f"  E[B] = {eb}, E[P] = {ep}, E[V] = {ev_},  сумма = {eb+ep+ev_}")
     print("  Префиксный код {1, 01, 00}:")
-    for l in A.dendrogram_code():
+    for l in A.dendrogram_code(q, a):
         print(f"    {l['code']}: P = {l['prob']} -> {l['outcome']}")
-    cf = A.characteristic_function()
+    cf = A.characteristic_function(q, a)
     print("  Характеристическая функция (l2):", [round(x, 4) for x in cf],
           "норма =", round(A.l2_norm(cf), 6))
 
