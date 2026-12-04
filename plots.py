@@ -51,9 +51,14 @@ def plot_contract_graph(path=None):
     labels = {s: f"{s.q}\nd={s.d}\n{','.join(sorted(s.k)) or '0'}"
               for s in G.nodes()}
     nx.draw_networkx_labels(G, pos, labels, ax=ax, font_size=7)
-    edge_lab = {(u, v): e for u, d in g.items() for e, v in d.items() if v != u}
-    nx.draw_networkx_edge_labels(G, pos, {k: v for k, v in edge_lab.items()
-                                          if k in G.edges()},
+    edge_lab = {}
+    for u, d in g.items():
+        for e, v in d.items():
+            if v != u:
+                edge_lab.setdefault((u, v), []).append(e)
+    edge_labelled = {k: ", ".join(sorted(edge_lab[k]))
+                     for k in edge_lab if k in G.edges()}
+    nx.draw_networkx_edge_labels(G, pos, edge_labelled,
                                  ax=ax, font_size=5, label_pos=0.6)
     ax.set_title("Граф достижимых состояний автомата-определителя")
     ax.axis("off")

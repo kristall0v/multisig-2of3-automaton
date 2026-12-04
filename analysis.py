@@ -22,16 +22,17 @@ def money_expectation(q, a, R=1):
     return pb * R, pp * R, pr * R
 
 
-def dendrogram_code():
+def dendrogram_code(q=0.5, a=0.5):
+    pp, pr, pb = outcome_probs(q, a)
     return [
-        {"code": "1", "prob": 0.5, "outcome": "оплата"},
-        {"code": "01", "prob": 0.25, "outcome": "возврат"},
-        {"code": "00", "prob": 0.25, "outcome": "блокировка"},
+        {"code": "1", "prob": pp, "outcome": "оплата"},
+        {"code": "01", "prob": pr, "outcome": "возврат"},
+        {"code": "00", "prob": pb, "outcome": "блокировка"},
     ]
 
 
-def characteristic_function():
-    return [math.sqrt(l["prob"]) for l in dendrogram_code()]
+def characteristic_function(q=0.5, a=0.5):
+    return [math.sqrt(l["prob"]) for l in dendrogram_code(q, a)]
 
 
 def l2_norm(seq):
@@ -52,11 +53,9 @@ def monte_carlo(trials=40000, p_d=0.3, a=0.6, R=1, seed=1):
     pay = refund = blocked = 0
     for _ in range(trials):
         s = C.transition(C.DEPOSIT, C.S0)
-        d = 0
         while s.q not in C.FINAL_STAGES:
-            if d == 0:
+            if s.d == 0:
                 if rng.random() < p_d:
-                    d = 1
                     s = C.transition(C.DEADLINE, s)
                     continue
                 f = rng.choice(C.FOUNDERS)

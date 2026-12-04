@@ -11,7 +11,6 @@ s0 — начальное, F — финальные. Деньги (B, P, V) — 
 """
 from __future__ import annotations
 
-import itertools
 from dataclasses import dataclass, field
 
 DEPOSIT = "Deposit"
